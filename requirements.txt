@@ -1,2 +1,6 @@
-Flask
+﻿Flask
 gunicorn
+numpy
+scikit-learn
+pandas
+matplotlib

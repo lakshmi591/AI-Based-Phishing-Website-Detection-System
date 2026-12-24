@@ -1,32 +1,47 @@
-function checkWebsite(){
+﻿async function checkWebsite() {
+    const url = document.getElementById("url").value.trim();
+    const result = document.getElementById("result");
 
-let url=document.getElementById("url").value;
+    if (!url) {
+        result.innerHTML = "Please enter a website URL";
+        result.style.color = "red";
+        return;
+    }
 
-let result=document.getElementById("result");
+    result.innerHTML = "Analyzing website...";
+    result.style.color = "blue";
 
-if(url==""){
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url: url })
+        });
 
-result.innerHTML="❌ Please Enter Website URL";
+        const data = await response.json();
 
-result.style.color="yellow";
+        if (!response.ok) {
+            result.innerHTML = data.error || "Unable to analyze URL";
+            result.style.color = "red";
+            return;
+        }
 
-return;
+        result.innerHTML =
+            "<h3>" + data.result + "</h3>" +
+            "<p>" + data.reason + "</p>" +
+            "<p>Phishing Probability: " + data.phishing_probability + "%</p>" +
+            "<p>Legitimate Probability: " + data.legitimate_probability + "%</p>";
 
-}
+        if (data.result === "Suspicious" || data.result === "Phishing") {
+            result.style.color = "red";
+        } else {
+            result.style.color = "green";
+        }
 
-if(url.startsWith("https://")){
-
-result.innerHTML="✅ Website Looks Safe";
-
-result.style.color="lightgreen";
-
-}
-else{
-
-result.innerHTML="⚠️ Suspicious Website";
-
-result.style.color="red";
-
-}
-
+    } catch (error) {
+        result.innerHTML = "Server connection failed";
+        result.style.color = "red";
+    }
 }
