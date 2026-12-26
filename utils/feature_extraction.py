@@ -1,4 +1,5 @@
-﻿import ipaddress
+﻿
+import ipaddress
 from difflib import SequenceMatcher
 from urllib.parse import urlparse
 
@@ -24,10 +25,7 @@ def get_brand_typo_score(hostname):
             if label == brand:
                 continue
 
-            score = SequenceMatcher(
-                None, label, brand
-            ).ratio()
-
+            score = SequenceMatcher(None, label, brand).ratio()
             highest_score = max(highest_score, score)
 
     return highest_score
@@ -35,6 +33,7 @@ def get_brand_typo_score(hostname):
 
 def extract_features(url):
     url = str(url).strip()
+
     parsed = urlparse(
         url if "://" in url else "http://" + url
     )
@@ -70,6 +69,5 @@ def extract_features(url):
             any(word in url.lower() for word in SUSPICIOUS_KEYWORDS)
         ),
         "brand_typo_score": typo_score,
-        "brand_typo_detected": int(typo_score >= 0.70)
+        "brand_typo_detected": int(typo_score >= 0.60)
     }
-
